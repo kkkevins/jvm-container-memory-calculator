@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JVM Container Memory Calculator</title>
+<link rel="canonical" href="https://opshubs.space/tools/jvm-container-memory-calculator/">
+<style>body{max-width:960px;margin:24px auto;padding:0 16px;background:#fff}</style>
+</head>
+<body>
+<h1 style="font-family:system-ui,sans-serif">JVM Container Memory Calculator</h1>
+<p style="font-family:system-ui,sans-serif">Online version with a full explanation: <a href="https://opshubs.space/tools/jvm-container-memory-calculator/">https://opshubs.space/tools/jvm-container-memory-calculator/</a></p>
+<div id="ohjvm" class="ohjvm">
+<style>
+.ohjvm{--o-ink:var(--wp--preset--color--contrast,#1a1a1a);--o-mut:var(--wp--preset--color--accent-4,#6b6b6b);--o-acc:var(--wp--preset--color--accent-2,#b4532a);--o-bg:var(--wp--preset--color--accent-5,#f6f2ec);--o-line:rgba(26,26,26,.14);font-family:var(--wp--preset--font-family--fira-sans,system-ui,sans-serif);color:var(--o-ink);font-size:15px;line-height:1.5}
+.ohjvm *{box-sizing:border-box}
+.ohjvm-grid{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:900px){.ohjvm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.ohjvm-card{background:var(--o-bg);border:1px solid var(--o-line);border-radius:6px;padding:20px}
+.ohjvm h3{font-family:var(--wp--preset--font-family--literata,Georgia,serif);font-size:1.15rem;margin:0 0 12px}
+.ohjvm fieldset{border:0;padding:0;margin:0 0 14px}
+.ohjvm legend{font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--o-mut);margin-bottom:6px;padding:0}
+.ohjvm-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.ohjvm-f{display:flex;flex-direction:column;flex:1 1 140px;min-width:0}
+.ohjvm-f span{font-size:.85rem;margin-bottom:3px}
+.ohjvm-f small{color:var(--o-mut);font-size:.75rem;margin-top:2px}
+.ohjvm input,.ohjvm select{font:inherit;padding:7px 9px;border:1px solid var(--o-line);border-radius:4px;background:#fff;color:var(--o-ink);width:100%}
+.ohjvm input:focus,.ohjvm select:focus{outline:2px solid var(--o-acc);outline-offset:0}
+.ohjvm-seg{display:flex;border:1px solid var(--o-line);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.ohjvm-seg label{flex:1;text-align:center;padding:6px 4px;cursor:pointer;font-size:.85rem;background:#fff}
+.ohjvm-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.ohjvm-seg label:has(input:checked){background:var(--o-ink);color:#fff}
+.ohjvm-status{border-radius:4px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+.ohjvm-status small{display:block;font-weight:400;margin-top:2px}
+.ohjvm-ok{background:#e6f2e9;color:#1e5b31}
+.ohjvm-tight{background:#fbf0d9;color:#7a5200}
+.ohjvm-over{background:#f8e1dc;color:#8a2a12}
+.ohjvm-bar{display:flex;height:22px;border-radius:3px;overflow:hidden;background:#fff;border:1px solid var(--o-line);margin:6px 0 4px}
+.ohjvm-bar div{height:100%}
+.ohjvm-scale{display:flex;justify-content:space-between;font-size:.72rem;color:var(--o-mut);margin-bottom:12px}
+.ohjvm table{width:100%;border-collapse:collapse;font-size:.88rem;margin-bottom:14px}
+.ohjvm td{padding:5px 0;border-bottom:1px solid var(--o-line)}
+.ohjvm td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ohjvm tr.ohjvm-tot td{font-weight:700;border-bottom:0}
+.ohjvm-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:baseline}
+.ohjvm-warn{border-left:3px solid var(--o-acc);padding:6px 10px;margin:0 0 10px;font-size:.88rem;background:#fff}
+.ohjvm pre{background:#1a1a1a;color:#f6f2ec;padding:12px;border-radius:4px;font-family:var(--wp--preset--font-family--fira-code,monospace);font-size:.8rem;overflow-x:auto;margin:6px 0 4px;white-space:pre}
+.ohjvm-copy{font:inherit;font-size:.78rem;border:1px solid var(--o-line);background:#fff;border-radius:4px;padding:3px 10px;cursor:pointer;margin-bottom:12px}
+.ohjvm-copy:hover{border-color:var(--o-acc);color:var(--o-acc)}
+</style>
+<div class="ohjvm-grid">
+<form class="ohjvm-card" id="ohjvm-form" onsubmit="return false" aria-label="JVM container memory inputs">
+<h3>Your container and JVM</h3>
+<fieldset>
+<legend>Container</legend>
+<div class="ohjvm-row">
+<label class="ohjvm-f"><span>Memory limit</span><input id="ohjvm-limit" type="number" min="64" step="any" value="2"></label>
+<label class="ohjvm-f" style="flex:0 1 100px"><span>Unit</span><select id="ohjvm-unit"><option value="1024" selected>GiB</option><option value="1">MiB</option></select></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Heap</legend>
+<div class="ohjvm-seg" role="radiogroup">
+<label><input type="radio" name="ohjvm-hm" value="pct" checked>-XX:MaxRAMPercentage</label>
+<label><input type="radio" name="ohjvm-hm" value="xmx">-Xmx</label>
+</div>
+<div class="ohjvm-row">
+<label class="ohjvm-f" id="ohjvm-pct-wrap"><span>MaxRAMPercentage (%)</span><input id="ohjvm-pct" type="number" min="1" max="100" step="any" value="75"><small>JVM default is 25 if you set nothing</small></label>
+<label class="ohjvm-f" id="ohjvm-xmx-wrap" hidden><span>-Xmx (MiB)</span><input id="ohjvm-xmx" type="number" min="16" step="any" value="1536"></label>
+<label class="ohjvm-f"><span>Garbage collector</span><select id="ohjvm-gc"><option value="5" selected>G1 (default)</option><option value="2">Parallel</option><option value="1">Serial</option><option value="3">ZGC</option><option value="3">Shenandoah</option></select></label>
+</div>
+<div class="ohjvm-row">
+<label class="ohjvm-f"><span>GC &amp; internal overhead (% of heap)</span><input id="ohjvm-gcpct" type="number" min="0" max="50" step="any" value="5"><small>Rough rule of thumb, set from the collector</small></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Off-heap</legend>
+<div class="ohjvm-row">
+<label class="ohjvm-f"><span>Metaspace (MiB)</span><input id="ohjvm-meta" type="number" min="0" step="any" value="160"><small>Small service ~80, Spring Boot ~150-250</small></label>
+<label class="ohjvm-f"><span>Code cache (MiB)</span><input id="ohjvm-code" type="number" min="0" step="any" value="64"><small>Typical committed; 240 reserved</small></label>
+</div>
+<div class="ohjvm-row">
+<label class="ohjvm-f"><span>Threads</span><input id="ohjvm-threads" type="number" min="0" step="1" value="200"></label>
+<label class="ohjvm-f"><span>Stack size -Xss (KiB)</span><input id="ohjvm-xss" type="number" min="128" step="any" value="1024"><small>1024 on Linux x64</small></label>
+</div>
+<div class="ohjvm-row">
+<label class="ohjvm-f"><span>-XX:MaxDirectMemorySize (MiB)</span><input id="ohjvm-dcap" type="number" min="0" step="any" placeholder="not set"><small>Leave empty if you don't set it</small></label>
+<label class="ohjvm-f" id="ohjvm-duse-wrap"><span>Expected direct buffer use (MiB)</span><input id="ohjvm-duse" type="number" min="0" step="any" value="64"><small>Netty / NIO apps: often 100+</small></label>
+</div>
+<div class="ohjvm-row">
+<label class="ohjvm-f"><span>Other native &amp; agents (MiB)</span><input id="ohjvm-other" type="number" min="0" step="any" value="96"><small>malloc arenas, JIT, APM agents</small></label>
+<label class="ohjvm-f"><span>Safety margin (%)</span><input id="ohjvm-margin" type="number" min="0" max="50" step="any" value="10"></label>
+</div>
+</fieldset>
+</form>
+<div class="ohjvm-card" aria-live="polite">
+<h3>Estimated memory footprint</h3>
+<div id="ohjvm-status" class="ohjvm-status"></div>
+<div id="ohjvm-bar" class="ohjvm-bar" role="img" aria-label="Memory breakdown"></div>
+<div class="ohjvm-scale"><span>0</span><span id="ohjvm-scale-max"></span></div>
+<table><tbody id="ohjvm-table"></tbody></table>
+<div id="ohjvm-warns"></div>
+<h3>Recommended settings</h3>
+<div id="ohjvm-rec"></div>
+</div>
+</div>
+<script>
+function ohjvmCalc(i) {
+  var limit = i.limitMiB;
+  var heap = i.heapMode === 'pct' ? limit * i.heapPct / 100 : i.xmxMiB;
+  var directUnset = i.directCapMiB === null;
+  var direct = directUnset ? i.directUseMiB : i.directCapMiB;
+  var stacks = i.threads * i.xssKiB / 1024;
+  var gc = heap * i.gcPct / 100;
+  var parts = [
+    { key: 'heap', label: 'Heap (max)', mib: heap },
+    { key: 'gc', label: 'GC & JVM internals', mib: gc },
+    { key: 'meta', label: 'Metaspace', mib: i.metaspaceMiB },
+    { key: 'code', label: 'Code cache', mib: i.codeCacheMiB },
+    { key: 'stack', label: 'Thread stacks', mib: stacks },
+    { key: 'direct', label: 'Direct buffers', mib: direct },
+    { key: 'other', label: 'Other native', mib: i.otherMiB }
+  ];
+  var total = 0;
+  parts.forEach(function (p) { total += p.mib; });
+  var headroom = limit - total;
+  var headroomPct = headroom / limit * 100;
+
+  // Without -XX:MaxDirectMemorySize the cap defaults to roughly the max heap size.
+  var worstTotal = directUnset ? total - direct + heap : total;
+
+  var status = total > limit ? 'over' : (headroomPct < i.marginPct ? 'tight' : 'ok');
+
+  var nonHeap = i.metaspaceMiB + i.codeCacheMiB + stacks + direct + i.otherMiB;
+  var heapBudget = limit * (1 - i.marginPct / 100) - nonHeap;
+  var recHeap = Math.floor(heapBudget / (1 + i.gcPct / 100));
+  var recPct = Math.floor(recHeap / limit * 100);
+  var recDirect = Math.max(32, Math.ceil(direct / 32) * 32);
+
+  return {
+    heap: heap,
+    parts: parts,
+    total: total,
+    headroom: headroom,
+    headroomPct: headroomPct,
+    directUnset: directUnset,
+    worstTotal: worstTotal,
+    status: status,
+    recHeap: recHeap,
+    recPct: recPct,
+    recDirect: recDirect,
+    tooSmall: recHeap < 128
+  };
+}
+
+(function () {
+  var $ = function (id) { return document.getElementById('ohjvm-' + id); };
+  var colors = { heap: '#b4532a', gc: '#d98a63', meta: '#3d5a80', code: '#6f8fb5', stack: '#7a7a7a', direct: '#8a2a12', other: '#b8b0a4' };
+  function num(id, d) { var v = parseFloat($(id).value); return isNaN(v) ? d : v; }
+  function fmt(mib) {
+    var a = Math.abs(mib);
+    return a >= 1024 ? (mib / 1024).toFixed(2) + ' GiB' : Math.round(mib) + ' MiB';
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function copyBtn(id) { return '<button type="button" class="ohjvm-copy" data-copy="' + id + '">Copy</button>'; }
+
+  function read() {
+    var hm = document.querySelector('input[name="ohjvm-hm"]:checked').value;
+    var dcapRaw = $('dcap').value.trim();
+    return {
+      limitMiB: num('limit', 2) * parseFloat($('unit').value),
+      heapMode: hm,
+      heapPct: num('pct', 25),
+      xmxMiB: num('xmx', 512),
+      gcPct: num('gcpct', 5),
+      metaspaceMiB: num('meta', 160),
+      codeCacheMiB: num('code', 64),
+      threads: num('threads', 200),
+      xssKiB: num('xss', 1024),
+      directCapMiB: dcapRaw === '' || isNaN(parseFloat(dcapRaw)) ? null : parseFloat(dcapRaw),
+      directUseMiB: num('duse', 64),
+      otherMiB: num('other', 96),
+      marginPct: num('margin', 10)
+    };
+  }
+
+  function render() {
+    var i = read();
+    $('pct-wrap').hidden = i.heapMode !== 'pct';
+    $('xmx-wrap').hidden = i.heapMode !== 'xmx';
+    $('duse-wrap').hidden = i.directCapMiB !== null;
+    if (!(i.limitMiB > 0)) return;
+    var r = ohjvmCalc(i);
+
+    var st = $('status');
+    var used = Math.round(r.total / i.limitMiB * 100);
+    if (r.status === 'over') {
+      st.className = 'ohjvm-status ohjvm-over';
+      st.innerHTML = 'Likely OOMKilled<small>Estimated ' + fmt(r.total) + ' (' + used + '% of the limit). The kernel will kill the container before the JVM throws OutOfMemoryError.</small>';
+    } else if (r.status === 'tight') {
+      st.className = 'ohjvm-status ohjvm-tight';
+      st.innerHTML = 'Tight<small>Estimated ' + fmt(r.total) + ' (' + used + '% of the limit), less than your ' + i.marginPct + '% safety margin left.</small>';
+    } else {
+      st.className = 'ohjvm-status ohjvm-ok';
+      st.innerHTML = 'Fits<small>Estimated ' + fmt(r.total) + ' (' + used + '% of the limit), ' + fmt(r.headroom) + ' headroom.</small>';
+    }
+
+    var scale = Math.max(i.limitMiB, r.total);
+    var bar = '', rows = '';
+    r.parts.forEach(function (p) {
+      if (p.mib <= 0) return;
+      bar += '<div style="width:' + (p.mib / scale * 100) + '%;background:' + colors[p.key] + '" title="' + p.label + ': ' + fmt(p.mib) + '"></div>';
+      rows += '<tr><td><span class="ohjvm-sw" style="background:' + colors[p.key] + '"></span>' + p.label + '</td><td>' + fmt(p.mib) + '</td></tr>';
+    });
+    if (r.total < scale) bar += '<div style="flex:1;background:repeating-linear-gradient(45deg,#fff,#fff 4px,#efe9e0 4px,#efe9e0 8px)" title="Headroom"></div>';
+    $('bar').innerHTML = bar;
+    $('scale-max').textContent = 'limit ' + fmt(i.limitMiB);
+    rows += '<tr class="ohjvm-tot"><td>Total vs. limit</td><td>' + fmt(r.total) + ' / ' + fmt(i.limitMiB) + '</td></tr>';
+    $('table').innerHTML = rows;
+
+    var w = [];
+    if (r.directUnset) {
+      w.push('<b>MaxDirectMemorySize is not set</b>, so the JVM caps direct memory at roughly the max heap (' + fmt(r.heap) + '). If Netty or NIO buffers grow toward that cap, the footprint could reach <b>' + fmt(r.worstTotal) + '</b>. Set it explicitly.');
+    }
+    if (i.heapMode === 'pct' && i.heapPct > 80) w.push('A MaxRAMPercentage above 80% leaves little room for anything off-heap in most containers.');
+    if (i.heapMode === 'pct' && i.heapPct <= 25) w.push('25% is the JVM default. In a dedicated container this usually wastes memory; 50-75% is more common.');
+    if (r.heap >= i.limitMiB) w.push('The heap alone is as large as the container limit.');
+    $('warns').innerHTML = w.map(function (x) { return '<p class="ohjvm-warn">' + x + '</p>'; }).join('');
+
+    var rec = $('rec');
+    if (r.tooSmall) {
+      rec.innerHTML = '<p class="ohjvm-warn">After off-heap memory and the safety margin there is less than 128 MiB left for the heap. Raise the container limit or reduce the off-heap estimates.</p>';
+      return;
+    }
+    var flags = '-XX:MaxRAMPercentage=' + r.recPct + ' -XX:MaxDirectMemorySize=' + r.recDirect + 'm';
+    if (i.xssKiB !== 1024) flags += ' -Xss' + Math.round(i.xssKiB) + 'k';
+    var limStr = i.limitMiB % 1024 === 0 ? (i.limitMiB / 1024) + 'Gi' : Math.round(i.limitMiB) + 'Mi';
+    var yaml = 'resources:\n  requests:\n    memory: "' + limStr + '"\n  limits:\n    memory: "' + limStr + '"\nenv:\n  - name: JAVA_TOOL_OPTIONS\n    value: "' + flags + '"';
+    rec.innerHTML =
+      '<p style="margin:0 0 6px">Max heap of about <b>' + fmt(r.recHeap) + '</b> (' + r.recPct + '% of the limit), with direct memory capped at <b>' + r.recDirect + ' MiB</b>.</p>' +
+      '<pre id="ohjvm-flags">' + esc(flags) + '</pre>' + copyBtn('flags') +
+      '<pre id="ohjvm-yaml">' + esc(yaml) + '</pre>' + copyBtn('yaml') +
+      '<p style="margin:0;font-size:.8rem;color:var(--o-mut)">Equivalent fixed heap: -Xmx' + r.recHeap + 'm. Memory request is set equal to the limit so the pod is not evicted under node memory pressure before it reaches its limit.</p>';
+  }
+
+  document.getElementById('ohjvm-form').addEventListener('input', render);
+  document.getElementById('ohjvm-form').addEventListener('change', function (e) {
+    if (e.target.id === 'ohjvm-gc') $('gcpct').value = e.target.value;
+    render();
+  });
+  document.getElementById('ohjvm').addEventListener('click', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-copy');
+    if (!id) return;
+    var text = $(id).textContent;
+    var done = function () { e.target.textContent = 'Copied'; setTimeout(function () { e.target.textContent = 'Copy'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done);
+    else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+  });
+  render();
+})();
+</script>
+</div>
+
+</body>
+</html>
